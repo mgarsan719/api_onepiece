@@ -18,15 +18,8 @@ public class PersonajeController {
     @Autowired
     private PersonajeService personajeService;
 
-    @GetMapping("")
-    public ResponseEntity<List<Personaje>> findAll(){
-        return ResponseEntity.ok(this.personajeService.findAll());
-    }
-
-    @GetMapping("/{idPers}")
-    public ResponseEntity<Personaje> findById(@PathVariable Long idPers) {
-        return this.personajeService.findById(idPers)
-                .map(personaje -> ResponseEntity.ok(personaje))
-                .orElse(ResponseEntity.notFound().build());
+    @GetMapping("/listar")
+    public List<Personaje> listar() {
+        return personajeService.listarTodos();
     }
 }

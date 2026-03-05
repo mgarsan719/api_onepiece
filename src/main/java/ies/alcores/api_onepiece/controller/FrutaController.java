@@ -15,39 +15,35 @@ public class FrutaController {
     @Autowired
     private FrutaService frutaService;
 
-    // 1. INSERT: Crear una nueva fruta
-    @PostMapping
-    public ResponseEntity<Fruta> crear(@RequestBody Fruta fruta) {
-        return ResponseEntity.status(201).body(frutaService.save(fruta));
+    // LISTAR TODAS (Nueva)
+    @GetMapping("/listar")
+    public List<Fruta> listar() {
+        return frutaService.listarTodas();
     }
 
-    // 2. DELETE: Borrar fruta (los personajes que la tenían pasarán a NULL)
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> borrar(@PathVariable Long id) {
-        frutaService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    // 3. CONSULTA 1: Tu query personalizada (IDs entre 1 y 5)
+    // 1. SELECT Rango 1-5
     @GetMapping("/rango")
-    public ResponseEntity<List<Fruta>> buscarRango() {
-        return ResponseEntity.ok(frutaService.findIdBetween1and5());
+    public List<Fruta> querySelect1() { return frutaService.getRango(); }
+
+    // 2. SELECT por Tipo
+    @GetMapping("/tipo/{t}")
+    public List<Fruta> querySelect2(@PathVariable String t) { return frutaService.getPorTipo(t); }
+
+    // 3. SELECT por Color
+    @GetMapping("/color/{c}")
+    public List<Fruta> querySelect3(@PathVariable String c) { return frutaService.getPorColor(c); }
+
+    // 4. INSERT INTO nativo
+    @PostMapping("/nuevo")
+    public ResponseEntity<String> queryInsert(@RequestBody Fruta fruta) {
+        frutaService.insertar(fruta);
+        return ResponseEntity.status(201).body("Fruta insertada mediante SQL nativo");
     }
 
-    // 4. CONSULTA 2: Buscar por tipo (Ej: /api/fruta/tipo/Logia)
-    @GetMapping("/tipo/{tipo}")
-    public ResponseEntity<List<Fruta>> buscarPorTipo(@PathVariable String tipo) {
-        return ResponseEntity.ok(frutaService.findByTipo(tipo));
-    }
-
-    // 5. CONSULTA 3: Buscar por nombre que contenga texto (Ej: /api/fruta/nombre?q=Gomu)
-    @GetMapping("/nombre")
-    public ResponseEntity<List<Fruta>> buscarPorNombre(@RequestParam(name = "q") String nombre) {
-        return ResponseEntity.ok(frutaService.findByNombre(nombre));
-    }
-
-    @GetMapping("")
-    public ResponseEntity<List<Fruta>> findAll(){
-        return ResponseEntity.ok(this.frutaService.findAll());
+    // 5. DELETE nativo
+    @DeleteMapping("/eliminar/{id}")
+    public ResponseEntity<String> queryDelete(@PathVariable Long id) {
+        frutaService.borrar(id);
+        return ResponseEntity.ok("Fruta eliminada mediante SQL nativo");
     }
 }
